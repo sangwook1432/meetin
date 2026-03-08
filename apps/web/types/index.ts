@@ -71,6 +71,7 @@ export interface MeetingSlot {
 export interface MeetingDetail {
   meeting_id: number;
   meeting_type: MeetingType;
+  title: string | null;
   status: MeetingStatus;
   host_user_id: number;
   is_member: boolean;
@@ -92,6 +93,7 @@ export interface MeetingDetail {
 export interface MeetingListItem {
   meeting_id: number;
   meeting_type: MeetingType;
+  title: string | null;
   status: MeetingStatus;
   remaining_my_team: number;
   preferred_universities_raw: string | null;

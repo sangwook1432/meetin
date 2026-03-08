@@ -209,12 +209,14 @@ export async function getMeeting(id: number): Promise<MeetingDetail> {
 
 export async function createMeeting(params: {
   meeting_type: MeetingType;
+  title?: string;
   preferred_universities_any?: boolean;
   preferred_universities_raw?: string;
 }): Promise<{ meeting_id: number; meeting_status: string }> {
   const qs = new URLSearchParams({
     meeting_type: params.meeting_type,
     preferred_universities_any: String(params.preferred_universities_any ?? true),
+    ...(params.title ? { title: params.title } : {}),
     ...(params.preferred_universities_raw
       ? { preferred_universities_raw: params.preferred_universities_raw }
       : {}),
@@ -302,4 +304,176 @@ export async function getMyDeposits(meetingId?: number): Promise<{
 }> {
   const qs = meetingId !== undefined ? `?meeting_id=${meetingId}` : "";
   return apiFetch(`/payments/deposits/me${qs}`);
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Friends
+// ─────────────────────────────────────────────────────────────────
+
+export async function requestFriend(phone: string) {
+  return apiFetch<{ friendship_id: number; status: string }>("/friends/request", {
+    method: "POST",
+    body: JSON.stringify({ phone }),
+  });
+}
+
+export async function listFriends() {
+  return apiFetch<{
+    friends: {
+      friendship_id: number;
+      friend_user_id: number;
+      nickname: string | null;
+      phone_last4: string;
+      status: string;
+    }[];
+  }>("/friends");
+}
+
+export async function listFriendRequests() {
+  return apiFetch<{
+    requests: {
+      friendship_id: number;
+      requester_user_id: number;
+      nickname: string | null;
+      phone_last4: string;
+      created_at: string;
+    }[];
+  }>("/friends/requests");
+}
+
+export async function respondFriendRequest(friendship_id: number, accept: boolean) {
+  return apiFetch<{ friendship_id: number; status: string }>("/friends/respond", {
+    method: "POST",
+    body: JSON.stringify({ friendship_id, accept }),
+  });
+}
+
+export async function deleteFriend(friend_id: number) {
+  return apiFetch<{ deleted: boolean }>(`/friends/${friend_id}`, {
+    method: "DELETE",
+  });
+}
+
+// ─────────────────────────────────────────────────────────────────
+// My Meetings & Schedule
+// ─────────────────────────────────────────────────────────────────
+
+export async function getMyMeetings() {
+  return apiFetch<{
+    meetings: {
+      meeting_id: number;
+      title: string | null;
+      status: string;
+      meeting_type: string;
+      chat_room_id: number | null;
+      filled: { total: number; capacity: number };
+    }[];
+  }>("/me/meetings");
+}
+
+export async function getMySchedule() {
+  return apiFetch<{
+    schedules: {
+      schedule_id: number;
+      meeting_id: number;
+      meeting_title: string | null;
+      chat_room_id: number | null;
+      scheduled_at: string;
+      location: string | null;
+      note: string | null;
+      updated_at: string;
+    }[];
+  }>("/me/schedule");
+}
+
+// ─────────────────────────────────────────────────────────────────
+// Chat Room Actions
+// ─────────────────────────────────────────────────────────────────
+
+/** POST /chats/{roomId}/leave — 채팅방 나가기 */
+export async function leaveChatRoom(roomId: number, leaveType: "REPLACEMENT" | "FORFEIT") {
+  return apiFetch<{
+    left?: boolean;
+    leave_type?: string;
+    status?: string;
+    message?: string;
+    meeting_id?: number;
+    meeting_status?: string;
+    forfeited_amount?: number;
+    meeting_deleted?: boolean;
+  }>(`/chats/${roomId}/leave`, {
+    method: "POST",
+    body: JSON.stringify({ leave_type: leaveType }),
+  });
+}
+
+/** POST /chats/{roomId}/cancel-proposal — 취소 제안 */
+export async function cancelProposal(roomId: number) {
+  return apiFetch<{ vote_message_id: number; member_count: number; status: string }>(
+    `/chats/${roomId}/cancel-proposal`,
+    { method: "POST" }
+  );
+}
+
+/** POST /chats/{roomId}/cancel-vote — 취소 투표 */
+export async function cancelVote(roomId: number, accept: boolean) {
+  return apiFetch<{ result: string; agreed?: number; total?: number; refund_count?: number }>(
+    `/chats/${roomId}/cancel-vote`,
+    { method: "POST", body: JSON.stringify({ accept }) }
+  );
+}
+
+/** POST /chats/{roomId}/schedule — 일정 제안 */
+export async function proposeSchedule(
+  roomId: number,
+  params: { scheduled_at: string; location?: string; note?: string }
+) {
+  return apiFetch<{ vote_message_id: number; member_count: number; status: string }>(
+    `/chats/${roomId}/schedule`,
+    { method: "POST", body: JSON.stringify(params) }
+  );
+}
+
+/** POST /chats/{roomId}/schedule-vote — 일정 투표 */
+export async function scheduleVote(roomId: number, accept: boolean) {
+  return apiFetch<{
+    result: string;
+    schedule_id?: number;
+    scheduled_at?: string;
+    location?: string;
+  }>(`/chats/${roomId}/schedule-vote`, {
+    method: "POST",
+    body: JSON.stringify({ accept }),
+  });
+}
+
+/** GET /chats/{roomId}/schedule — 확정 일정 조회 */
+export async function getChatSchedule(roomId: number) {
+  return apiFetch<{
+    schedule: {
+      id: number;
+      meeting_id: number;
+      meeting_title: string | null;
+      scheduled_at: string;
+      location: string | null;
+      note: string | null;
+      updated_at: string;
+    } | null;
+  }>(`/chats/${roomId}/schedule`);
+}
+
+/** POST /meetings/{id}/replacement/request — 대체인원 초대 */
+export async function requestReplacement(meetingId: number, candidateUserId: number) {
+  return apiFetch<{ request_id: number; status: string; attempt_no: number; expires_at: string }>(
+    `/meetings/${meetingId}/replacement/request`,
+    { method: "POST", body: JSON.stringify({ candidate_user_id: candidateUserId }) }
+  );
+}
+
+/** POST /meetings/{id}/replacement/respond — 대체인원 수락/거절 */
+export async function respondReplacement(meetingId: number, requestId: number, accept: boolean) {
+  return apiFetch<{ status: string }>(
+    `/meetings/${meetingId}/replacement/respond`,
+    { method: "POST", body: JSON.stringify({ request_id: requestId, accept }) }
+  );
 }

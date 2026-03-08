@@ -12,9 +12,10 @@ import { usePathname } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 
 const TABS = [
-  { href: "/discover",  label: "둘러보기", icon: "🔍" },
-  { href: "/vacancies", label: "빈자리",   icon: "👥" },
-  { href: "/me/profile", label: "내 프로필", icon: "👤" },
+  { href: "/discover",     label: "둘러보기", icon: "🔍" },
+  { href: "/vacancies",    label: "빈자리",   icon: "👥" },
+  { href: "/menu",         label: "메뉴",     icon: "☰" },
+  { href: "/me/profile",   label: "내 프로필", icon: "👤" },
 ];
 
 export function AppShell({ children }: { children: React.ReactNode }) {

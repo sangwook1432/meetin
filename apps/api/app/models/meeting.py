@@ -1,5 +1,5 @@
 import enum
-from sqlalchemy import Integer, Enum, ForeignKey, Text, Boolean
+from sqlalchemy import Integer, String, Enum, ForeignKey, Text, Boolean
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -39,6 +39,9 @@ class Meeting(Base):
         index=True,
         nullable=False,
     )
+
+    # 미팅 제목 (목록에 노출되는 제목)
+    title: Mapped[str | None] = mapped_column(String(100), nullable=True)
 
     # ✅ NEW: 타겟 학교 그룹(선호 학교 그룹)
     # - ANY면 preferred_universities_any=True

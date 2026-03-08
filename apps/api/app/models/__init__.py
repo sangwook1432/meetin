@@ -1,0 +1,9 @@
+from app.models.user import User  # noqa: F401
+from app.models.meeting import Meeting  # noqa: F401
+from app.models.meeting_slot import MeetingSlot  # noqa: F401
+from app.models.deposit import Deposit  # noqa: F401
+from app.models.chat_room import ChatRoom  # noqa: F401
+from app.models.chat_message import ChatMessage  # noqa: F401
+from app.models.replacement_request import ReplacementRequest  # noqa: F401
+from app.models.friendship import Friendship  # noqa: F401
+from app.models.meeting_schedule import MeetingSchedule  # noqa: F401

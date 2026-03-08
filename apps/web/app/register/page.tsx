@@ -3,13 +3,10 @@
 import { useState, FormEvent } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { registerApi } from "@/lib/api";
-import { setTokens } from "@/lib/api";
-import { useAuth } from "@/context/AuthContext";
+import { registerApi, setTokens } from "@/lib/api";
 
 export default function RegisterPage() {
   const router = useRouter();
-  const { refreshUser } = useAuth();
 
   const [form, setForm] = useState({
     email: "",
@@ -43,14 +40,12 @@ export default function RegisterPage() {
         password: form.password,
         phone: form.phone.trim(),
       });
+      // 토큰 저장 후 바로 이동 (refreshUser 는 profile 페이지에서 user 로드 시 자동 처리됨)
       setTokens(tokens.access_token, tokens.refresh_token);
-      await refreshUser();
-      // 회원가입 직후 프로필 입력으로 이동
       router.replace("/me/profile?onboarding=1");
     } catch (err) {
       setError(err instanceof Error ? err.message : "회원가입 실패");
-    } finally {
-      setLoading(false);
+      setLoading(false); // 에러 시만 로딩 해제 (성공 시엔 redirect 중)
     }
   };
 

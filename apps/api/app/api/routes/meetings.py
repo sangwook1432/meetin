@@ -89,6 +89,7 @@ def _recompute_status(meeting: Meeting, slots: list[MeetingSlot]) -> None:
 @router.post("/meetings")
 def create_meeting(
     meeting_type: MeetingType,
+    title: str | None = None,
     preferred_universities_raw: str | None = None,
     preferred_universities_any: bool = True,
     db: Session = Depends(get_db),
@@ -97,6 +98,7 @@ def create_meeting(
     """
     ✅ 0-based slot_index 통일
     ✅ host는 자동으로 자신의 팀 슬롯 1칸 차지
+    ✅ title: 미팅 목록에 표시될 제목 (선택)
     """
     my_team = _user_team_from_gender(user)
     cap = _capacity_from_type(meeting_type)
@@ -105,6 +107,7 @@ def create_meeting(
         host_user_id=user.id,
         meeting_type=meeting_type,
         status=MeetingStatus.RECRUITING,
+        title=title,
         preferred_universities_raw=preferred_universities_raw,
         preferred_universities_any=preferred_universities_any,
     )
@@ -420,6 +423,7 @@ def discover_meetings(
             {
                 "meeting_id": m.id,
                 "meeting_type": m.meeting_type.value,
+                "title": m.title,
                 "status": m.status.value,
                 "remaining_my_team": remaining_my,
                 "preferred_universities_raw": m.preferred_universities_raw,
@@ -491,6 +495,7 @@ def vacancies(
             {
                 "meeting_id": m.id,
                 "meeting_type": m.meeting_type.value,
+                "title": m.title,
                 "status": m.status.value,
                 "remaining_my_team": remaining_my,
                 "preferred_universities_raw": m.preferred_universities_raw,
@@ -592,6 +597,7 @@ def get_meeting_detail(
     return {
         "meeting_id": meeting.id,
         "meeting_type": meeting.meeting_type.value,
+        "title": meeting.title,
         "status": meeting.status.value,
         "host_user_id": meeting.host_user_id,
         "is_member": is_member,

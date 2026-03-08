@@ -170,6 +170,7 @@ interface CreateMeetingModalProps {
 
 function CreateMeetingModal({ onClose, onCreated }: CreateMeetingModalProps) {
   const [meetingType, setMeetingType] = useState<MeetingType>("TWO_BY_TWO");
+  const [title, setTitle] = useState("");
   const [preferAny, setPreferAny] = useState(true);
   const [selectedUnis, setSelectedUnis] = useState<string[]>([]);
   const [creating, setCreating] = useState(false);
@@ -187,6 +188,7 @@ function CreateMeetingModal({ onClose, onCreated }: CreateMeetingModalProps) {
     try {
       const res = await createMeeting({
         meeting_type: meetingType,
+        title: title.trim() || undefined,
         preferred_universities_any: preferAny,
         preferred_universities_raw: !preferAny && selectedUnis.length > 0
           ? selectedUnis.join(",")
@@ -216,7 +218,18 @@ function CreateMeetingModal({ onClose, onCreated }: CreateMeetingModalProps) {
         </div>
 
         <div className="space-y-5">
-          {/* 미팅 유형 */}
+          {/* 미팅 제목 */}
+          <div>
+            <p className="mb-2 text-sm font-semibold text-gray-700">미팅 제목 <span className="text-xs font-normal text-gray-400">(선택)</span></p>
+            <input
+              type="text"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+              placeholder="예) 연세대 2:2 소개팅 구해요 🙋"
+              maxLength={100}
+              className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-3 text-sm outline-none focus:border-blue-500 focus:bg-white focus:ring-2 focus:ring-blue-100 transition-all"
+            />
+          </div>
           <div>
             <p className="mb-2.5 text-sm font-semibold text-gray-700">미팅 유형</p>
             <div className="grid grid-cols-2 gap-3">
